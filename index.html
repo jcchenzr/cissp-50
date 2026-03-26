@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CISSP 最新重點 50 題</title>
+  <style>
+    :root{--bg:#0a1120;--card:#121b31;--line:#223150;--text:#eef4ff;--muted:#9fb0d0;--accent:#7cb7ff;--ok:#76efc5}
+    *{box-sizing:border-box} body{margin:0;background:linear-gradient(180deg,#0a1120,#0d1428);color:var(--text);font-family:"Segoe UI","Noto Sans TC",Arial,sans-serif;line-height:1.65}
+    .wrap{max-width:1120px;margin:0 auto;padding:32px 20px 72px}.hero{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+    h1{margin:0 0 8px;font-size:clamp(30px,4vw,44px)} .muted{color:var(--muted)} .pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+    .pill,.btn{border:1px solid var(--line);background:#16213d;color:var(--text);border-radius:999px;padding:9px 14px;cursor:pointer}.pill.active{border-color:var(--accent);background:rgba(124,183,255,.16)}
+    .toolbar{display:grid;grid-template-columns:1fr auto auto;gap:12px;margin:20px 0}.search{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#0d1529;color:var(--text)}
+    .stats{color:var(--muted);margin-bottom:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+    .meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.qid{font-weight:700;color:var(--accent)}.domain{padding:6px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ok);background:rgba(118,239,197,.08);font-size:12px}
+    h3{margin:10px 0 8px;font-size:20px} ol{margin:0 0 0 22px;padding:0}.answer{margin-top:12px;padding:14px;border-radius:14px;background:rgba(124,183,255,.08);border:1px solid rgba(124,183,255,.18)}
+    details{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)} summary{cursor:pointer;color:var(--ok);font-weight:700;list-style:none} summary::-webkit-details-marker{display:none}
+    .empty{text-align:center;padding:26px;color:var(--muted)} @media (max-width:760px){.toolbar{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <h1>CISSP 最新重點 50 題</h1>
+    <div class="muted">依 CISSP 八大領域整理的高頻觀念題與管理情境題。每題都可按按鈕展開解答。</div>
+    <div class="muted" style="margin-top:8px">這是考前衝刺用的模擬重點題，不是官方真題。</div>
+    <div class="pills" id="domains"></div>
+  </section>
+  <section class="toolbar">
+    <input id="search" class="search" type="search" placeholder="搜尋關鍵字，例如：BCP、IAM、SDLC、BIA、零信任" />
+    <button class="btn" id="expandAll">全部展開</button>
+    <button class="btn" id="collapseAll">全部收合</button>
+  </section>
+  <div class="stats" id="stats"></div>
+  <div id="list"></div>
+</div>
+<script>
+const qs=[
+{id:1,d:'安全與風險管理',q:'企業剛完成併購，CISSP 最應優先確認哪一件事？',c:['重新佈署所有防毒','整合風險、政策與責任分工','更換所有郵件系統','全面更改密碼'],a:'B',e:'併購首先影響治理、責任、風險版圖與合規要求。'},
+{id:2,d:'安全與風險管理',q:'哪一項最能代表 due care？',c:['買最貴的設備','採取合理措施保護資產','所有風險都轉嫁','只做一次稽核'],a:'B',e:'Due care 是採取合理審慎行動。'},
+{id:3,d:'安全與風險管理',q:'風險接受最應由誰核准？',c:['系統管理員','業務風險擁有者','外包商','稽核員'],a:'B',e:'承擔殘餘風險的應是有業務責任的人。'},
+{id:4,d:'安全與風險管理',q:'若控制成本大於可能損失且落在風險胃納內，最合適做法是？',c:['避免','接受','全部加嚴','對外公告'],a:'B',e:'這是典型的風險接受情境。'},
+{id:5,d:'安全與風險管理',q:'對董事會報告時，最應聚焦什麼？',c:['技術 log 細節','風險、業務影響與決策需求','每個 port 狀態','所有 CVE'],a:'B',e:'高層重點是風險與策略。'},
+{id:6,d:'安全與風險管理',q:'BIA 的主要目的為何？',c:['找出駭客','決定業務中斷影響與復原優先序','列出所有資產 IP','計算 CPU 使用率'],a:'B',e:'BIA 著重業務衝擊、RTO、RPO。'},
+{id:7,d:'安全與風險管理',q:'當法規要求變更時，第一步應是？',c:['刪除資料','進行差距與風險分析','換防火牆','先停機'],a:'B',e:'先評估影響，才能制定合理對策。'},
+{id:8,d:'安全與風險管理',q:'哪種分類最適合定義資料保護需求？',c:['依檔案大小','依敏感度與業務價值','依建立日期','依副檔名'],a:'B',e:'資料分類是依敏感度、業務與法遵需求。'},
+{id:9,d:'安全與風險管理',q:'最好的安全政策應具備什麼特性？',c:['非常技術化','由管理層核准且可執行','只有 IT 知道','永不更新'],a:'B',e:'政策需要高層背書、可執行與定期審查。'},
+{id:10,d:'安全與風險管理',q:'若發現高風險第三方可存取敏感資料，最優先的是？',c:['換公司 logo','評估第三方風險與契約控制','只做教育訓練','忽略'],a:'B',e:'第三方治理是 CISSP 常考點。'},
+
+{id:11,d:'資產安全',q:'資料擁有者的主要責任是？',c:['安裝 OS','決定資料分類與存取需求','備份網路設備','設定路由'],a:'B',e:'資料擁有者負責資料保護要求。'},
+{id:12,d:'資產安全',q:'資料保留政策最應根據什麼制定？',c:['磁碟空間','法律、業務與風險需求','員工喜好','檔案副檔名'],a:'B',e:'保留與刪除需要考慮法遵與業務需要。'},
+{id:13,d:'資產安全',q:'下列何者最能降低媒體處置風險？',c:['直接丟回收','正式媒體銷毀程序','交給實習生','拔電源'],a:'B',e:'媒體報廢要有正式程序與驗證。'},
+{id:14,d:'資產安全',q:'何者最適合保護靜態資料機密性？',c:['螢幕保護程式','加密','VPN','IPS'],a:'B',e:'靜態資料最佳控制之一是加密。'},
+{id:15,d:'資產安全',q:'最小權限原則的核心是？',c:['所有人都能存取','只給完成工作所需最低權限','管理員權限輪流用','用戶自行決定'],a:'B',e:'最小權限減少誤用與濫用風險。'},
+{id:16,d:'資產安全',q:'資料標記的最大價值是？',c:['看起來專業','幫助一致地處理與保護資料','讓列印更慢','增加文件大小'],a:'B',e:'標記協助使用者與系統正確套用保護規則。'},
+
+{id:17,d:'安全架構與工程',q:'哪個原則最能限制單點失效？',c:['單一高性能設備','冗餘與容錯設計','只做備份','更多帳號'],a:'B',e:'冗餘與容錯是可用性核心。'},
+{id:18,d:'安全架構與工程',q:'零信任最重要的概念是？',c:['內網永遠可信','持續驗證，不預設信任','全部封鎖網路','只做 MFA'],a:'B',e:'Zero Trust 是不預設信任並持續驗證。'},
+{id:19,d:'安全架構與工程',q:'系統高可用設計前，應先知道什麼？',c:['品牌偏好','業務所需 RTO/RPO','員工工時','資料表名稱'],a:'B',e:'架構設計必須對齊業務復原需求。'},
+{id:20,d:'安全架構與工程',q:'哪一項最適合防止資料在傳輸中被竊聽？',c:['RAID','TLS','加強空調','ACL 命名規則'],a:'B',e:'傳輸中機密性通常靠 TLS/IPsec。'},
+{id:21,d:'安全架構與工程',q:'最能防止權限濫用的設計概念是？',c:['共用帳號','職務分離','單一管理員','口頭授權'],a:'B',e:'SoD 能降低舞弊與單點濫權。'},
+{id:22,d:'安全架構與工程',q:'安全設計審查應在何時介入最有效？',c:['上線後','需求與架構設計階段','事故發生後','年度稽核前'],a:'B',e:'Security by design／shift left。'},
+
+{id:23,d:'通訊與網路安全',q:'哪個網路區域最適合放對外公開服務？',c:['內部核心網段','DMZ','財務 VLAN','管理網'],a:'B',e:'公開服務應隔離在 DMZ。'},
+{id:24,d:'通訊與網路安全',q:'網路分段的主要目的是？',c:['讓布線好看','降低橫向移動與爆炸半徑','提升字型清晰度','減少員工數'],a:'B',e:'分段可降低入侵擴散範圍。'},
+{id:25,d:'通訊與網路安全',q:'若遠端辦公成為常態，最重要的控制方向是？',c:['換滑鼠','強化身分驗證、裝置信任與加密傳輸','只升級 Wi‑Fi','停用 VPN'],a:'B',e:'遠端環境的核心是身份、端點與安全通道。'},
+{id:26,d:'通訊與網路安全',q:'哪項最能降低 Wi-Fi 未授權接入風險？',c:['隱藏 SSID','強式驗證與企業級加密','限制頻道','縮短線材'],a:'B',e:'SSID 隱藏不是可靠控制。'},
+{id:27,d:'通訊與網路安全',q:'防火牆規則審查最重要的目的為何？',c:['讓規則變多','確保只保留必要且正確的通訊路徑','方便列印','增加操作複雜度'],a:'B',e:'定期清理與驗證規則可降低暴露面。'},
+{id:28,d:'通訊與網路安全',q:'NAC 最主要的價值是？',c:['讓網路更慢','控制誰與什麼裝置可以接入網路','替代 SIEM','取代備份'],a:'B',e:'NAC 關鍵在接入控制與設備狀態檢查。'},
+
+{id:29,d:'身分與存取管理',q:'最能同時提升安全與便利性的作法是？',c:['共用密碼','集中 IAM + MFA + SSO','寫在紙上','每系統獨立帳號'],a:'B',e:'集中身份治理能兼顧控制與體驗。'},
+{id:30,d:'身分與存取管理',q:'Joiner/Mover/Leaver 流程主要要解決什麼？',c:['資產盤點','帳號生命週期與權限正確性','機房散熱','採購流程'],a:'B',e:'JML 是身分與權限管理基礎。'},
+{id:31,d:'身分與存取管理',q:'定期權限審查的最佳目的為何？',c:['增加表單','確認存取仍與工作需求相符','提升 CPU 使用率','取代背景調查'],a:'B',e:'權限漂移是常見風險。'},
+{id:32,d:'身分與存取管理',q:'對高權限帳號最重要的額外控制是？',c:['更亮的桌布','PAM 與強式驗證','更多 email','更短密碼'],a:'B',e:'特權帳號需要更嚴格控管。'},
+{id:33,d:'身分與存取管理',q:'最佳的存取授權模型原則是？',c:['誰要就給','基於角色或屬性，依業務需求授權','統一給 admin','口頭申請'],a:'B',e:'RBAC/ABAC 能提升一致性與可管理性。'},
+{id:34,d:'身分與存取管理',q:'當員工離職時，最應立即做什麼？',c:['刪照片','停用帳號與存取權限','換辦公桌','改名片'],a:'B',e:'離職權限撤銷是高優先。'},
+
+{id:35,d:'安全評估與測試',q:'弱點掃描與滲透測試最大的差異是？',c:['價格不同','前者找潛在弱點，後者驗證可被利用程度','前者比較新','後者不能寫報告'],a:'B',e:'這是 CISSP 經典題。'},
+{id:36,d:'安全評估與測試',q:'控制有效性最可靠的證據通常來自？',c:['口頭說明','測試結果與可驗證記錄','感覺安全','廠商簡報'],a:'B',e:'要有客觀可驗證的證據。'},
+{id:37,d:'安全評估與測試',q:'紅隊演練最主要的價值是？',c:['讓 SOC 看起來忙','模擬真實攻擊以驗證偵測與回應能力','取代所有稽核','增加罰單'],a:'B',e:'紅隊重點是驗證整體防禦韌性。'},
+{id:38,d:'安全評估與測試',q:'在稽核中發現控制設計佳但執行差，最可能的問題是？',c:['Logo 太舊','流程落地與監督不足','買錯軟體','資料太少'],a:'B',e:'執行問題多半是治理與監督不到位。'},
+{id:39,d:'安全評估與測試',q:'哪一項最適合作為安全 KPI？',c:['會議次數','高風險弱點在 SLA 內修補比例','email 數量','加班時數'],a:'B',e:'KPI 應反映實際控制成效。'},
+{id:40,d:'安全評估與測試',q:'若想提早發現風險趨勢變化，最該建立什麼？',c:['更多海報','KRI','更多 SOP','新字體'],a:'B',e:'KRI 是風險早期預警。'},
+
+{id:41,d:'安全作業',q:'SOC 收到大量告警時，最重要的是？',c:['全部忽略','依嚴重度與業務影響進行分流與優先化','全部升級重大事件','先關掉 SIEM'],a:'B',e:'作業核心是正確排序與處置。'},
+{id:42,d:'安全作業',q:'勒索軟體事件中第一優先目標為何？',c:['找媒體','遏止擴散並保全證據','重灌全部主機','先責怪使用者'],a:'B',e:'先 containment。'},
+{id:43,d:'安全作業',q:'最能幫助事件快速處理的是？',c:['靠記憶','預先定義 playbook 與角色分工','更多群組聊天','完全臨場發揮'],a:'B',e:'標準化 playbook 可縮短反應時間。'},
+{id:44,d:'安全作業',q:'日誌保留與監控策略應最先根據什麼決定？',c:['磁碟便宜','風險、法遵與調查需求','主管個人喜好','螢幕大小'],a:'B',e:'log 策略應回應風險與合規。'},
+{id:45,d:'安全作業',q:'變更管理的安全價值最大在於？',c:['讓流程變慢','降低未經評估變更帶來的中斷與風險','增加會議數','讓工程師麻煩'],a:'B',e:'變更管理是穩定與安全的重要控制。'},
+{id:46,d:'安全作業',q:'備份策略有效性的關鍵不只是備份成功，而是？',c:['硬碟顏色','定期驗證可還原性','份數越多越好','壓縮率'],a:'B',e:'不能還原的備份等於沒備份。'},
+
+{id:47,d:'軟體開發安全',q:'Secure SDLC 最有效的推法是？',c:['最後再做掃描','把安全要求嵌入各開發階段與交付門檻','只靠教育訓練','全部交給顧問'],a:'B',e:'安全要內建在流程裡。'},
+{id:48,d:'軟體開發安全',q:'威脅建模最適合在何時進行？',c:['產品退役時','設計階段','事件發生後','年度預算後'],a:'B',e:'越早做，修正成本越低。'},
+{id:49,d:'軟體開發安全',q:'開源元件風險管理最重要的是？',c:['看星星數','掌握元件清單、來源與漏洞管理','只看下載量','全部禁用'],a:'B',e:'SBOM/套件治理是近年熱門重點。'},
+{id:50,d:'軟體開發安全',q:'CISSP 答題時最常見的正確思路是？',c:['永遠選最技術化答案','先選符合風險、治理、業務與管理責任的答案','看到加密就選它','看到 incident 就選重灌'],a:'B',e:'CISSP 偏管理與整體風險觀，不是純技術證照。'}
+];
+const order=['全部','安全與風險管理','資產安全','安全架構與工程','通訊與網路安全','身分與存取管理','安全評估與測試','安全作業','軟體開發安全'];
+let active='全部',kw='';
+const domains=document.getElementById('domains'),list=document.getElementById('list'),stats=document.getElementById('stats');
+function pills(){domains.innerHTML='';order.forEach(x=>{const b=document.createElement('button');b.className='pill'+(x===active?' active':'');b.textContent=x;b.onclick=()=>{active=x;pills();render()};domains.appendChild(b)})}
+function filtered(){return qs.filter(q=>{const okd=active==='全部'||q.d===active;const blob=(q.d+' '+q.q+' '+q.c.join(' ')+' '+q.e).toLowerCase();const okk=!kw||blob.includes(kw.toLowerCase());return okd&&okk})}
+function render(){const arr=filtered();stats.textContent=`目前顯示 ${arr.length} / ${qs.length} 題`;list.innerHTML=arr.length?'':'<div class="empty">找不到符合條件的題目。</div>';arr.forEach(i=>{const el=document.createElement('article');el.className='card';el.innerHTML=`<div class="meta"><span class="qid">Q${i.id}</span><span class="domain">${i.d}</span></div><h3>${i.q}</h3><ol type="A">${i.c.map(x=>`<li>${x}</li>`).join('')}</ol><details><summary>展開解答</summary><div class="answer"><strong>答案：${i.a}</strong><br><br>${i.e}</div></details>`;list.appendChild(el)})}
+document.getElementById('search').addEventListener('input',e=>{kw=e.target.value.trim();render()});
+document.getElementById('expandAll').onclick=()=>document.querySelectorAll('details').forEach(d=>d.open=true);
+document.getElementById('collapseAll').onclick=()=>document.querySelectorAll('details').forEach(d=>d.open=false);
+pills();render();
+</script>
+</body>
+</html>
